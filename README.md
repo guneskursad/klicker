@@ -38,6 +38,30 @@
 
 The keyboard icon appears in the menu bar. Klicker has no Dock icon.
 
+## Windows
+
+A Windows version lives in [`windows/`](windows/). It is a small Rust tray app that uses the same sound packs.
+It is new and less tested than the macOS app.
+
+1. Download `Klicker-Windows.zip` from the [releases](https://github.com/guneskursad/klicker/releases) and unzip it.
+2. Run `Klicker.exe`. The app is not signed, so Windows SmartScreen may warn you.
+   Choose **More info**, then **Run anyway**.
+3. The Klicker icon appears in the notification area (system tray). Click it for the menu:
+   sound packs, Volume (25% to 100%), On, Language and Quit.
+
+Keep the `sounds` folder next to `Klicker.exe`. Settings are saved in `%APPDATA%\Klicker\settings.json`.
+Windows needs no permission for key sounds. Klicker cannot hear keys while a window that runs
+as administrator is in focus, unless Klicker also runs as administrator.
+To start Klicker at login, put a shortcut to `Klicker.exe` in the `shell:startup` folder.
+
+Build from source on Windows (Rust stable):
+
+```powershell
+cd windows
+cargo test
+cargo build --release   # windows/target/release/klicker.exe
+```
+
 ## Build and install
 
 ```bash
@@ -63,7 +87,8 @@ To clear a stale entry: `tccutil reset ListenEvent io.github.guneskursad.klicker
 
 Klicker reads only the key code of each press, to choose a sound. It never reads typed text,
 never logs or stores keys, and has no network code. macOS hides key presses in password
-fields, so Klicker plays no sound there.
+fields, so Klicker plays no sound there. Windows does not hide them, so on Windows Klicker clicks
+in password fields too; it still reads only the key position (scan code), never the character.
 
 ## Sound packs
 

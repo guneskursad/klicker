@@ -31,6 +31,9 @@ final class AppState: ObservableObject {
             engine.volume = Float(volume)
         }
     }
+    @Published var language: String {
+        didSet { defaults.set(language, forKey: "language") }
+    }
     @Published var enabled: Bool {
         didSet {
             defaults.set(enabled, forKey: "enabled")
@@ -47,7 +50,7 @@ final class AppState: ObservableObject {
     private var keyEvents = 0
 
     init() {
-        defaults.register(defaults: ["selectedPack": "clicky-classic", "volume": 0.6, "enabled": true])
+        defaults.register(defaults: ["selectedPack": "clicky-classic", "volume": 0.6, "enabled": true, "language": "en"])
         let bundled = Bundle.main.resourceURL?.appending(path: "sounds")
         let dir = bundled.flatMap { FileManager.default.fileExists(atPath: $0.path) ? $0 : nil }
             ?? URL(filePath: FileManager.default.currentDirectoryPath).appending(path: "sounds")
@@ -60,6 +63,7 @@ final class AppState: ObservableObject {
         selected = packs.contains { $0.id == wanted } ? wanted : (packs.first?.id ?? wanted)
         volume = defaults.double(forKey: "volume")
         enabled = defaults.bool(forKey: "enabled")
+        language = defaults.string(forKey: "language") == "tr" ? "tr" : "en"
         engine.volume = Float(volume)
         applyPack()
         // KLICKER_SNAPSHOT=<png path>: draw the menu off screen for docs, then quit. Asks for no permission.
@@ -142,23 +146,36 @@ final class AppState: ObservableObject {
 struct MenuView: View {
     @ObservedObject var state: AppState
 
+    private func t(_ en: String, _ tr: String) -> String { state.language == "tr" ? tr : en }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Klicker").font(.headline)
+            HStack {
+                Text("Klicker").font(.headline)
+                Spacer()
+                Picker("", selection: $state.language) {
+                    Text("EN").tag("en")
+                    Text("TR").tag("tr")
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .fixedSize()
+            }
             if !state.hasPermission {
-                Label("Input Monitoring izni gerekli", systemImage: "exclamationmark.triangle.fill")
+                Label(t("Input Monitoring permission needed", "Input Monitoring izni gerekli"), systemImage: "exclamationmark.triangle.fill")
                     .foregroundStyle(.orange)
-                Text("System Settings > Input Monitoring içinde Klicker'ı aç, sonra yeniden başlat.")
+                Text(t("Turn on Klicker in System Settings > Input Monitoring, then relaunch.",
+                       "System Settings > Input Monitoring içinde Klicker'ı aç, sonra yeniden başlat."))
                     .font(.caption)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack {
-                    Button("Ayarları aç") { state.openSettings() }
-                    Button("Yeniden başlat") { state.relaunch() }
+                    Button(t("Open Settings", "Ayarları aç")) { state.openSettings() }
+                    Button(t("Relaunch", "Yeniden başlat")) { state.relaunch() }
                 }
             }
             Divider()
             if state.packs.isEmpty {
-                Text("Ses paketi bulunamadı").foregroundStyle(.secondary)
+                Text(t("No sound packs found", "Ses paketi bulunamadı")).foregroundStyle(.secondary)
             }
             ForEach(state.packs, id: \.id) { pack in
                 Button {
@@ -175,15 +192,15 @@ struct MenuView: View {
             }
             Divider()
             HStack {
-                Text("Ses")
+                Text(t("Volume", "Ses"))
                 Slider(value: $state.volume, in: 0...1)
             }
-            Toggle("Açık", isOn: $state.enabled)
+            Toggle(t("On", "Açık"), isOn: $state.enabled)
             Divider()
-            Text("Sesler: Mechvibes (CC BY 4.0), kbsim (MIT), Freesound (CC0), Klicker")
+            Text(t("Sounds", "Sesler") + ": Mechvibes (CC BY 4.0), kbsim (MIT), Freesound (CC0), Klicker")
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            Button("Çıkış") { NSApp.terminate(nil) }
+            Button(t("Quit", "Çıkış")) { NSApp.terminate(nil) }
         }
         .padding(12)
         .frame(width: 240)

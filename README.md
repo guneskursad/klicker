@@ -10,7 +10,7 @@
   <p><a href="https://guneskursad.github.io/apps/klicker/">Website</a> · <a href="https://github.com/guneskursad/klicker/releases/latest">Download</a></p>
 </div>
 
-<p align="center"><img src="docs/images/hero.png" alt="Klicker icon and its menu bar window with the list of sound packs, a volume slider and an on/off switch" width="800"></p>
+<p align="center"><img src="docs/images/hero.png" alt="Klicker icon and its menu bar window with the list of sound packs, a volume slider, an on/off switch and an EN/TR language switch" width="800"></p>
 
 ## Features
 
@@ -50,11 +50,11 @@ open /Applications/Klicker.app
 
 Klicker needs **Input Monitoring** to hear key presses:
 
-1. On first launch macOS asks for permission. If not, use **Ayarları aç** (Open Settings) in the Klicker menu.
+1. On first launch macOS asks for permission. If not, use **Open Settings** in the Klicker menu.
 2. In System Settings > Privacy & Security > Input Monitoring, turn Klicker on.
-3. Use **Yeniden başlat** (Restart) in the Klicker menu.
+3. Use **Relaunch** in the Klicker menu.
 
-The menu is in Turkish for now.
+The menu is in English by default. Switch to Turkish with the EN/TR control at the top of the menu.
 
 The build is ad-hoc signed. After each rebuild macOS may ask for the permission again.
 To clear a stale entry: `tccutil reset ListenEvent io.github.guneskursad.klicker`.

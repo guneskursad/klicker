@@ -2,7 +2,15 @@
   <img src="design/icon/icon-final.png" width="128" alt="Klicker icon">
   <h1>Klicker</h1>
   <p>Mechanical keyboard sounds for your Mac. Pick a sound pack in the menu bar, then every key you press clicks.</p>
+  <p>
+    <a href="https://github.com/guneskursad/klicker/releases/latest"><img src="https://img.shields.io/github/v/release/guneskursad/klicker?label=latest%20release" alt="Latest release"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="License: AGPL-3.0"></a>
+    <img src="https://img.shields.io/badge/macOS-14%2B%20%C2%B7%20Apple%20silicon-lightgrey" alt="macOS 14+, Apple silicon">
+  </p>
+  <p><a href="https://guneskursad.github.io/apps/klicker/">Website</a> · <a href="https://github.com/guneskursad/klicker/releases/latest">Download</a></p>
 </div>
+
+<p align="center"><img src="docs/images/hero.png" alt="Klicker icon and its menu bar window with the list of sound packs, a volume slider and an on/off switch" width="800"></p>
 
 ## Features
 
@@ -19,6 +27,16 @@
 
 - macOS 14 or later, Apple silicon.
 - Swift 6 toolchain: Xcode Command Line Tools are enough (`xcode-select --install`).
+
+## Download
+
+1. Download `Klicker.zip` from the [latest release](https://github.com/guneskursad/klicker/releases/latest) and unzip it.
+2. Move `Klicker.app` to Applications.
+3. Open it. The app is not notarized, so macOS blocks the first launch. Open
+   System Settings > Privacy & Security and choose **Open Anyway**.
+4. Grant Input Monitoring (see [Permission](#permission)).
+
+The keyboard icon appears in the menu bar. Klicker has no Dock icon.
 
 ## Build and install
 

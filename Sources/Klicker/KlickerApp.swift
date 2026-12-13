@@ -62,6 +62,12 @@ final class AppState: ObservableObject {
         enabled = defaults.bool(forKey: "enabled")
         engine.volume = Float(volume)
         applyPack()
+        // KLICKER_SNAPSHOT=<png path>: draw the menu off screen for docs, then quit. Asks for no permission.
+        if let path = ProcessInfo.processInfo.environment["KLICKER_SNAPSHOT"] {
+            hasPermission = true
+            DispatchQueue.main.async { [self] in Self.snapshot(MenuView(state: self), to: path) }
+            return
+        }
 
         let tap = KeyTap { [weak self] keyCode, down in
             MainActor.assumeIsolated {
@@ -113,6 +119,19 @@ final class AppState: ObservableObject {
         NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: config) { _, _ in
             DispatchQueue.main.async { NSApp.terminate(nil) }
         }
+    }
+
+    private static func snapshot(_ view: MenuView, to path: String) {
+        let host = NSHostingView(rootView: view.background(Color(nsColor: .windowBackgroundColor)))
+        host.frame.size = host.fittingSize
+        let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
+        window.contentView = host
+        host.layoutSubtreeIfNeeded()
+        if let rep = host.bitmapImageRepForCachingDisplay(in: host.bounds) {
+            host.cacheDisplay(in: host.bounds, to: rep)
+            try? rep.representation(using: .png, properties: [:])?.write(to: URL(filePath: path))
+        }
+        NSApp.terminate(nil)
     }
 
     func openSettings() {

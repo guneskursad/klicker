@@ -2,6 +2,7 @@ use crate::audio::{self, Cmd};
 use crate::keys::{self, RepeatFilter};
 use crate::pack;
 use crate::settings::{Settings, VOLUMES};
+use crate::startup;
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::Sender;
@@ -78,7 +79,7 @@ pub fn run() {
     let module = unsafe { GetModuleHandleW(None) }.ok().map(|m| HINSTANCE(m.0));
     let hook = unsafe { SetWindowsHookExW(WH_KEYBOARD_LL, Some(hook), module, 0) }.ok();
 
-    // Menu: packs, volume, on/off, language, credits, quit. Texts are set by `relabel`.
+    // Menu: packs, volume, on/off, start with Windows, language, credits, quit. Texts are set by `relabel`.
     let menu = Menu::new();
     let no_packs = MenuItem::new("", false, None);
     let pack_items: Vec<CheckMenuItem> =
@@ -89,6 +90,7 @@ pub fn run() {
         .map(|v| CheckMenuItem::new(format!("{}%", (v * 100.0) as u32), true, *v == settings.volume, None))
         .collect();
     let on = CheckMenuItem::new("", true, settings.enabled, None);
+    let autostart = CheckMenuItem::new("", true, startup::enabled(), None);
     let language = Submenu::new("", true);
     let english = CheckMenuItem::new("English", true, settings.language == "en", None);
     let turkish = CheckMenuItem::new("Türkçe", true, settings.language == "tr", None);
@@ -105,14 +107,15 @@ pub fn run() {
     for item in &pack_items {
         let _ = menu.append(item);
     }
-    let rest: [&dyn IsMenuItem; 7] =
-        [&PredefinedMenuItem::separator(), &volume, &on, &language, &PredefinedMenuItem::separator(), &credits, &quit];
+    let rest: [&dyn IsMenuItem; 8] =
+        [&PredefinedMenuItem::separator(), &volume, &on, &autostart, &language, &PredefinedMenuItem::separator(), &credits, &quit];
     let _ = menu.append_items(&rest);
 
     let relabel = |s: &Settings| {
         no_packs.set_text(s.t("No sound packs found", "Ses paketi bulunamadı"));
         volume.set_text(s.t("Volume", "Ses"));
         on.set_text(s.t("On", "Açık"));
+        autostart.set_text(s.t("Start with Windows", "Windows ile başlat"));
         language.set_text(s.t("Language", "Dil"));
         credits.set_text(format!("{}: Mechvibes (CC BY 4.0), kbsim (MIT), Freesound (CC0), Klicker", s.t("Sounds", "Sesler")));
         quit.set_text(s.t("Quit", "Çıkış"));
@@ -153,6 +156,10 @@ pub fn run() {
                 settings.enabled = !settings.enabled;
                 on.set_checked(settings.enabled);
                 let _ = tx.send(Cmd::Enabled(settings.enabled));
+            } else if autostart.id() == id {
+                // Not in settings.json: the Run key is the setting.
+                autostart.set_checked(startup::set(!startup::enabled()));
+                continue;
             } else if english.id() == id || turkish.id() == id {
                 settings.language = if turkish.id() == id { "tr" } else { "en" }.into();
                 check_only(&[&english, &turkish], usize::from(settings.language == "tr"));

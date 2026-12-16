@@ -1,5 +1,6 @@
 import AppKit
 import KlickerCore
+import ServiceManagement
 import SwiftUI
 
 @main
@@ -40,6 +41,9 @@ final class AppState: ObservableObject {
             if !enabled { engine.stopIfIdle(after: -1) }
         }
     }
+
+    /// Read from the system, not UserDefaults: the user can also change it in System Settings > Login Items.
+    @Published var launchAtLogin = SMAppService.mainApp.status == .enabled
 
     private let defaults = UserDefaults.standard
     private let engine = SoundEngine()
@@ -114,6 +118,15 @@ final class AppState: ObservableObject {
         do { try engine.setPack(pack) } catch {
             FileHandle.standardError.write(Data("klicker: audio start failed: \(error)\n".utf8))
         }
+    }
+
+    func setLaunchAtLogin(_ on: Bool) {
+        do {
+            if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
+        } catch {
+            FileHandle.standardError.write(Data("klicker: launch at login failed: \(error)\n".utf8))
+        }
+        launchAtLogin = SMAppService.mainApp.status == .enabled
     }
 
     /// macOS may only see a new Input Monitoring grant after the app restarts.
@@ -196,6 +209,7 @@ struct MenuView: View {
                 Slider(value: $state.volume, in: 0...1)
             }
             Toggle(t("On", "Açık"), isOn: $state.enabled)
+            Toggle(t("Open at login", "Girişte aç"), isOn: Binding(get: { state.launchAtLogin }, set: { state.setLaunchAtLogin($0) }))
             Divider()
             Text(t("Sounds", "Sesler") + ": Mechvibes (CC BY 4.0), kbsim (MIT), Freesound (CC0), Klicker")
                 .font(.caption)

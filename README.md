@@ -21,6 +21,7 @@
 - Even loudness across keys and a small random pitch change per press, so fast typing does not sound mechanical.
 - Media keys (volume, brightness, play/pause) click too.
 - Volume slider and on/off switch. Your choices are kept between launches.
+- **Open at login** switch in the menu.
 - Audio stops after 30 seconds without typing, so your Mac can still sleep.
 
 ## Requirements
@@ -47,12 +48,12 @@ It is new and less tested than the macOS app.
 2. Run `Klicker.exe`. The app is not signed, so Windows SmartScreen may warn you.
    Choose **More info**, then **Run anyway**.
 3. The Klicker icon appears in the notification area (system tray). Click it for the menu:
-   sound packs, Volume (25% to 100%), On, Language and Quit.
+   sound packs, Volume (25% to 100%), On, Start with Windows, Language and Quit.
 
 Keep the `sounds` folder next to `Klicker.exe`. Settings are saved in `%APPDATA%\Klicker\settings.json`.
 Windows needs no permission for key sounds. Klicker cannot hear keys while a window that runs
 as administrator is in focus, unless Klicker also runs as administrator.
-To start Klicker at login, put a shortcut to `Klicker.exe` in the `shell:startup` folder.
+**Start with Windows** adds Klicker to your startup apps. If you move `Klicker.exe`, turn it off and on again.
 
 Build from source on Windows (Rust stable):
 

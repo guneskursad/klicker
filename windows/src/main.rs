@@ -10,6 +10,8 @@ mod settings;
 
 #[cfg(windows)]
 mod app;
+#[cfg(windows)]
+mod startup;
 
 #[cfg(windows)]
 fn main() {
